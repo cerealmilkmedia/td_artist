@@ -20,6 +20,8 @@ export const workUrl = (p: string) => `/work/${p}`;
 /** web copies made for this site (public/web/), for films whose handoff files are masters too heavy for a page */
 const WEB_COPIES: Record<string, { clip: string; poster: string }> = {
   "frozen-mist/film_720x1280": { clip: "/web/frozen_mist_web.mp4", poster: "/web/frozen_mist_poster.webp" },
+  "lookdev-911/01_lookdev_911_final": { clip: "/web/lookdev_01_lookdev_911_final.mp4", poster: "/work/lookdev911/case_study/01_lookdev_911_final_poster.webp" },
+  "lookdev-911/03_breakdown_layers": { clip: "/web/lookdev_03_breakdown_layers.mp4", poster: "/work/lookdev911/case_study/03_breakdown_layers_poster.webp" },
 };
 
 export interface Media {

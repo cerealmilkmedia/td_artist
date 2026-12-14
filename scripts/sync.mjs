@@ -17,12 +17,13 @@ if (!ROOT || !fs.existsSync(HANDOFF)) { console.log("sync: handoff not found, us
 const data = JSON.parse(fs.readFileSync(HANDOFF, "utf8"));
 const { cleanPoints, cleanCaption, HIDDEN_SECTIONS, HIDDEN_ASSETS } = await import("../src/lib/copy.ts");
 fs.rmSync(path.join(here, "public", "work"), { recursive: true, force: true }); // start clean: nothing stale stays in the repo
+const WEB_COPY_CLIPS = new Set(["lookdev911/case_study/01_lookdev_911_final.mp4", "lookdev911/case_study/03_breakdown_layers.mp4"]);
 const skipped = [];
 let copied = 0;
 let bytes = 0;
 for (const c of data.case_studies) {
   for (const f of c.site_files) {
-    if (HIDDEN_ASSETS.has(`${c.slug}/${f.asset}`)) continue;
+    if (HIDDEN_ASSETS.has(`${c.slug}/${f.asset}`) || WEB_COPY_CLIPS.has(f.path)) continue; // heavy clips are replaced by lighter copies in public/web
     const from = path.join(ROOT, f.path);
     const to = path.join(here, "public", "work", f.path);
     if (!fs.existsSync(from)) throw new Error(`site file missing: ${f.path}`);
