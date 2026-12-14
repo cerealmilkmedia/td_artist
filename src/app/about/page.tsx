@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { about } from "@/data/about";
 import { profile } from "@/data/profile";
 
@@ -14,6 +15,7 @@ export default function About() {
       <h1 className="text-4xl font-semibold tracking-tight">{profile.name || "About"}</h1>
       <p className="mt-2 text-xl text-muted-foreground">{profile.headline}</p>
       <div className="mt-8 space-y-4 text-lg leading-relaxed">{about.intro.map((t) => <p key={t}>{t}</p>)}</div>
+      {profile.resumeUrl ? <Button asChild className="mt-8"><a href={profile.resumeUrl} download>Download résumé (PDF)</a></Button> : null}
 
       <h2 className="mb-4 mt-16 text-sm font-medium uppercase tracking-widest text-muted-foreground">Experience</h2>
       <ol className="space-y-8">

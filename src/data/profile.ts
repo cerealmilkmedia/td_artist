@@ -4,6 +4,6 @@ export const profile = {
   headline: "FX and technical artist: Houdini tools, simulation and lookdev",
   subline: "Four finished studies: the film, how it was built, and the tools behind it.",
   email: "",
-  resumeUrl: "",
+  resumeUrl: "/Darrell_Robinson_Resume.pdf",
   links: [] as { label: string; href: string }[],
 };
