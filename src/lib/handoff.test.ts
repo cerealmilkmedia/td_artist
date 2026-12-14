@@ -12,7 +12,10 @@ describe("handoff data on the site", () => {
     expect(projects.map((p) => p.slug).sort()).toEqual(allCaseStudies.map((c) => c.slug).sort());
   });
   it("every file a page loads exists in public/", () => {
-    for (const c of allCaseStudies) for (const f of c.site_files) expect(existsSync(pub(`work/${f.path}`)), f.path).toBe(true);
+    for (const c of allCaseStudies) for (const sec of c.page_sections) for (const id of sec.assets) {
+      const m = mediaFor(c, id);
+      for (const u of [m?.picture, m?.clip, m?.poster]) if (u) expect(existsSync(pub(u.replace(/^\//, ""))), `${c.slug}/${id}: ${u}`).toBe(true);
+    }
   });
   it("every picture and clip the pages show has alt text and a disclaimer", () => {
     for (const c of allCaseStudies) {
