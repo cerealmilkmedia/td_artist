@@ -18,7 +18,14 @@ export function getCaseStudy(slug: string): Site {
 export const workUrl = (p: string) => `/work/${p}`;
 
 /** web copies made for this site (public/web/), for films whose handoff files are masters too heavy for a page */
-const WEB_COPIES: Record<string, { clip: string; poster: string }> = {
+const WEB_COPIES: Record<string, { clip: string; poster?: string }> = {
+  "cliff-hangers/01_final_film": { clip: "/web/01_final_film_720p.mp4" },
+  "cliff-hangers/05_builder_at_work": { clip: "/web/05_builder_at_work_720p.mp4" },
+  "cliff-hangers/05b_builder_window": { clip: "/web/05b_builder_window.mp4", poster: "/web/05b_builder_window_poster.webp" },
+  "cliff-hangers/09_car_rig_in_action": { clip: "/web/09_car_rig_in_action_720p.mp4" },
+  "cliff-hangers/09b_car_rig_window": { clip: "/web/09b_car_rig_window.mp4", poster: "/web/09b_car_rig_window_poster.webp" },
+  "hot-air-balloon/01_balloon_trip": { clip: "/web/01_balloon_trip.mp4" },
+  "frozen-mist/07_houdini_playback": { clip: "/web/07_houdini_playback_1080p.mp4" },
   "frozen-mist/film_720x1280": { clip: "/web/frozen_mist_web.mp4", poster: "/web/frozen_mist_poster.webp" },
   "lookdev-911/01_lookdev_911_final": { clip: "/web/lookdev_01_lookdev_911_final.mp4", poster: "/work/lookdev911/case_study/01_lookdev_911_final_poster.webp" },
   "lookdev-911/03_breakdown_layers": { clip: "/web/lookdev_03_breakdown_layers.mp4", poster: "/work/lookdev911/case_study/03_breakdown_layers_poster.webp" },
@@ -45,7 +52,7 @@ export function mediaFor(c: Site, id: string): Media | null {
   const clip = pick("clip");
   const poster = pick("poster");
   const web = WEB_COPIES[`${c.slug}/${id}`];
-  if (web) return { asset, clip: web.clip, poster: web.poster, width, height };
+  if (web) return { asset, clip: web.clip, poster: web.poster ? web.poster : poster && workUrl(poster), width, height };
   return { asset, picture: picture && workUrl(picture), clip: clip && workUrl(clip), poster: poster && workUrl(poster), width, height };
 }
 

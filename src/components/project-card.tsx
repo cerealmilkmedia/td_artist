@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { LazyMotion, m } from "motion/react";
 import { MediaBlock } from "@/components/media";
 import { Badge } from "@/components/ui/badge";
 import type { Media } from "@/lib/handoff";
@@ -10,7 +10,8 @@ export interface CardData { slug: string; title: string; line: string; tags: str
 export function ProjectCard({ p, index }: { p: CardData; index: number }) {
   const name = p.title.split(":")[0];
   return (
-    <motion.li
+    <LazyMotion features={() => import("@/lib/motion-features").then((r) => r.default)}>
+    <m.li
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
@@ -26,6 +27,7 @@ export function ProjectCard({ p, index }: { p: CardData; index: number }) {
         <p className="mt-1 text-muted-foreground">{p.line}</p>
         <p className="mt-3 flex flex-wrap gap-2">{p.tags.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}</p>
       </Link>
-    </motion.li>
+    </m.li>
+    </LazyMotion>
   );
 }

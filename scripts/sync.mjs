@@ -5,6 +5,7 @@
 // so the pages can show a poster and say the film is not on the web yet.
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 // HOUDINI_ROOT: the folder that holds case_studies_handoff/ and the case-study folders. Not set (a host, a fresh clone): the committed copy is used.
 const ROOT = process.env.HOUDINI_ROOT ?? "";
@@ -17,7 +18,14 @@ if (!ROOT || !fs.existsSync(HANDOFF)) { console.log("sync: handoff not found, us
 const data = JSON.parse(fs.readFileSync(HANDOFF, "utf8"));
 const { cleanPoints, cleanCaption, HIDDEN_SECTIONS, HIDDEN_ASSETS } = await import("../src/lib/copy.ts");
 fs.rmSync(path.join(here, "public", "work"), { recursive: true, force: true }); // start clean: nothing stale stays in the repo
-const WEB_COPY_CLIPS = new Set(["lookdev911/case_study/01_lookdev_911_final.mp4", "lookdev911/case_study/03_breakdown_layers.mp4"]);
+const WEB_COPY_CLIPS = new Set(["lookdev911/case_study/01_lookdev_911_final.mp4", "lookdev911/case_study/03_breakdown_layers.mp4", "cliffhanger/case_study/01_final_film_720p.mp4", "cliffhanger/case_study/05_builder_at_work_720p.mp4", "cliffhanger/case_study/05b_builder_window.mp4", "cliffhanger/case_study/09_car_rig_in_action_720p.mp4", "cliffhanger/case_study/09b_car_rig_window.mp4", "balloon/case_study/01_balloon_trip.mp4", "frozenmist/case_study/07_houdini_playback_1080p.mp4"]);
+const MAX_W = 1400;
+function shrink(from, to) {
+  const head = fs.readFileSync(from).subarray(0, 40);
+  const w = head.toString("latin1", 12, 16) === "VP8X" ? 1 + head.readUIntLE(24, 3) : head.toString("latin1", 12, 16) === "VP8L" ? 1 + (head.readUInt32LE(21) & 0x3fff) : head.readUInt16LE(26) & 0x3fff;
+  if (w <= MAX_W) { fs.copyFileSync(from, to); return; }
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-vf", `scale=${MAX_W}:-2:flags=lanczos`, "-c:v", "libwebp", "-quality", "80", to]);
+}
 const skipped = [];
 let copied = 0;
 let bytes = 0;
@@ -30,7 +38,8 @@ for (const c of data.case_studies) {
     const size = fs.statSync(from).size;
     if (size > MAX_MB * 1024 * 1024) { skipped.push({ path: f.path, bytes: size }); continue; }
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    if (!fs.existsSync(to) || fs.statSync(to).size !== size) { fs.copyFileSync(from, to); }
+    if (f.path.endsWith(".webp")) { shrink(from, to); } // pictures wider than MAX_W are scaled down; the originals stay where they are
+    else if (!fs.existsSync(to) || fs.statSync(to).size !== size) { fs.copyFileSync(from, to); }
     copied++; bytes += size;
   }
 }
